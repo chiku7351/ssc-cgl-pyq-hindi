@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSC CGL PYQ हिंदी Server (2019–2026)</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --acc:#38bdf8; --ok:#22c55e; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:16px; }
+    .wrap { max-width:1040px; margin:0 auto; }
+    header { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:16px; }
+    h1 { margin:0 0 6px; font-size:1.4rem; }
+    .sub { color:var(--muted); margin:0 0 12px; font-size:0.92rem; }
+    .apk-btn { display:inline-block; background:var(--ok); color:#052e16; font-weight:700; text-decoration:none; padding:10px 16px; border-radius:9px; font-size:0.92rem; }
+    .controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin:14px 0; }
+    select, input { padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--card); color:var(--text); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:12px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; }
+    .meta { display:flex; gap:6px; flex-wrap:wrap; font-size:0.75rem; }
+    .tag { background:#0f172a; border:1px solid var(--border); color:var(--acc); padding:2px 8px; border-radius:6px; }
+    a.dl { display:inline-block; background:var(--acc); color:#082f49; font-weight:700; text-decoration:none; padding:7px 12px; border-radius:8px; font-size:0.84rem; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>SSC CGL PYQ हिंदी Server (2019–2026)</h1>
+    <p class="sub" id="status">Loading server catalog...</p>
+    <a class="apk-btn" href="https://github.com/chiku7351/ssc-cgl-pyq-hindi/releases/download/app-v1.0.0/SSC-CGL-PYQ-Hindi-v1.0.0.apk">⬇ Download Android APK (v1.0.0)</a>
+  </header>
+
+  <div class="controls">
+    <select id="fYear" onchange="render()"><option value="">All Years</option></select>
+    <select id="fTier" onchange="render()">
+      <option value="">All Tiers</option>
+      <option value="Tier 1">Tier 1</option>
+      <option value="Tier 2">Tier 2</option>
+    </select>
+    <input id="fQ" type="search" placeholder="Search date, shift, mains..." oninput="render()" />
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+<script>
+let PAPERS = [];
+async function init() {
+  const res = await fetch('api/catalog.json');
+  const data = await res.json();
+  PAPERS = data.papers || [];
+  document.getElementById('status').textContent = `${PAPERS.length} verified Hindi Medium PDFs hosted on GitHub Releases`;
+  const sel = document.getElementById('fYear');
+  [...new Set(PAPERS.map(p => p.cycle))].forEach(y => {
+    const o = document.createElement('option');
+    o.value = y; o.textContent = `SSC CGL ${y}`;
+    sel.appendChild(o);
+  });
+  render();
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function render() {
+  const y = document.getElementById('fYear').value;
+  const t = document.getElementById('fTier').value;
+  const q = document.getElementById('fQ').value.trim().toLowerCase();
+  const list = PAPERS.filter(p => (!y || p.cycle === y) && (!t || p.tier === t) && (!q || `${p.cycle} ${p.tier} ${p.title}`.toLowerCase().includes(q)));
+  document.getElementById('grid').innerHTML = list.map(p => `
+    <div class="card">
+      <div>
+        <div class="meta">
+          <span class="tag">${esc(p.cycle)}</span>
+          <span class="tag">${esc(p.tier)}</span>
+          <span class="tag">${p.pages}p • ${p.size_mb} MB</span>
+        </div>
+        <div style="font-weight:600;margin-top:8px;">${esc(p.title)}</div>
+      </div>
+      <div><a class="dl" href="${esc(p.server_url)}" target="_blank">Download PDF</a></div>
+    </div>
+  `).join('');
+}
+init();
+</script>
+</body>
+</html>

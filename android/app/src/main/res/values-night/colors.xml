@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#38BDF8</color>
+    <color name="primary_dark">#0284C7</color>
+    <color name="accent_amber">#F59E0B</color>
+    <color name="bg_screen">#0F172A</color>
+    <color name="card_bg">#1E293B</color>
+    <color name="card_stroke">#334155</color>
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#94A3B8</color>
+    <color name="chip_bg">#0C4A6E</color>
+    <color name="chip_text">#7DD3FC</color>
+    <color name="ok_green">#4ADE80</color>
+    <color name="ok_green_bg">#052E16</color>
+    <color name="tier2_bg">#451A03</color>
+    <color name="tier2_text">#FCD34D</color>
+</resources>

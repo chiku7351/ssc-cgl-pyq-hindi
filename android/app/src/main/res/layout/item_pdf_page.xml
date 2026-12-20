@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    android:background="#FFFFFF"
+    android:orientation="vertical">
+
+    <com.chiku.ssccglpyq.ZoomableImageView
+        android:id="@+id/ivPage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:adjustViewBounds="true"
+        android:background="#FFFFFF"
+        android:contentDescription="PDF Page" />
+
+    <TextView
+        android:id="@+id/tvPageLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#F1F5F9"
+        android:gravity="end"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="4dp"
+        android:text="Page 1"
+        android:textColor="#475569"
+        android:textSize="11sp" />
+</LinearLayout>
