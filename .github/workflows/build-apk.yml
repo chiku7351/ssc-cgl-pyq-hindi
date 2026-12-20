@@ -62,23 +62,23 @@ jobs:
 
       - name: Rename APK
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk SSC-CGL-PYQ-Hindi-v2.0.0.apk
-          ls -lh SSC-CGL-PYQ-Hindi-v2.0.0.apk
+          cp android/app/build/outputs/apk/release/app-release.apk SSC-CGL-PYQ-Hindi-v2.0.1.apk
+          ls -lh SSC-CGL-PYQ-Hindi-v2.0.1.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SSC-CGL-PYQ-Hindi-v2.0.0-APK
-          path: SSC-CGL-PYQ-Hindi-v2.0.0.apk
+          name: SSC-CGL-PYQ-Hindi-v2.0.1-APK
+          path: SSC-CGL-PYQ-Hindi-v2.0.1.apk
 
-      - name: Publish APK to GitHub Release (app-v2.0.0)
+      - name: Publish APK to GitHub Release (app-v2.0.1)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view app-v2.0.0 >/dev/null 2>&1; then
-            gh release upload app-v2.0.0 SSC-CGL-PYQ-Hindi-v2.0.0.apk --clobber
+          if gh release view app-v2.0.1 >/dev/null 2>&1; then
+            gh release upload app-v2.0.1 SSC-CGL-PYQ-Hindi-v2.0.1.apk --clobber
           else
-            gh release create app-v2.0.0 SSC-CGL-PYQ-Hindi-v2.0.0.apk \
-              --title "SSC CGL PYQ Hindi Android App v2.0.0" \
-              --notes "v2.0.0: Modern 4-Tab Material 3 Dashboard, Hindi PYQ Quiz Bank, Exam Timer & OMR Practice Mode, Batch Downloader, Subject/Category Filters & Night PDF Mode."
+            gh release create app-v2.0.1 SSC-CGL-PYQ-Hindi-v2.0.1.apk \
+              --title "SSC CGL PYQ Hindi Android App v2.0.1" \
+              --notes "v2.0.1: New Adaptive Launcher Icon + 4-Tab Dashboard, Hindi PYQ Quiz Bank (130 Qs), Timer & OMR Mode, Batch Downloader & Pro PDF Viewer."
           fi

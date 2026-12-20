@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Back stacked paper sheet (tilted subtle cyan glass) -->
+    <path
+        android:fillAlpha="0.35"
+        android:fillColor="#BAE6FD"
+        android:pathData="M31,34 L63,29 A3,3 0 0 1 67,31 L73,70 A3,3 0 0 1 70,74 L38,79 A3,3 0 0 1 34,76 L28,37 A3,3 0 0 1 31,34 Z" />
+
+    <!-- Soft drop shadow under front sheet -->
+    <path
+        android:fillAlpha="0.28"
+        android:fillColor="#020617"
+        android:pathData="M40,30 L64,30 L74,40 L74,75 A4.5,4.5 0 0 1 69.5,79.5 L40,79.5 A4.5,4.5 0 0 1 35.5,75 L35.5,34.5 A4.5,4.5 0 0 1 40,30 Z" />
+
+    <!-- Front crisp white exam paper with folded top-right corner -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38.5,28 L62,28 L72,38 L72,73.5 A4.5,4.5 0 0 1 67.5,78 L38.5,78 A4.5,4.5 0 0 1 34,73.5 L34,32.5 A4.5,4.5 0 0 1 38.5,28 Z" />
+
+    <!-- Folded corner triangle -->
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M62,28 L62,35.5 A2.5,2.5 0 0 0 64.5,38 L72,38 Z" />
+
+    <!-- Top saffron-amber ribbon + navy pill -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M40,34 L57,34 A2,2 0 0 1 57,38 L40,38 A2,2 0 0 1 40,34 Z" />
+
+    <!-- OMR / Question Rows -->
+    <path
+        android:fillColor="#0284C7"
+        android:pathData="M41.5,45.5m-2.3,0a2.3,2.3 0 1,1 4.6,0a2.3,2.3 0 1,1 -4.6,0" />
+    <path
+        android:fillColor="#1E293B"
+        android:pathData="M46.5,44 L65.5,44 A1.5,1.5 0 0 1 65.5,47 L46.5,47 A1.5,1.5 0 0 1 46.5,44 Z" />
+
+    <path
+        android:fillColor="#0284C7"
+        android:pathData="M41.5,53.5m-2.3,0a2.3,2.3 0 1,1 4.6,0a2.3,2.3 0 1,1 -4.6,0" />
+    <path
+        android:fillColor="#475569"
+        android:pathData="M46.5,52 L63,52 A1.5,1.5 0 0 1 63,55 L46.5,55 A1.5,1.5 0 0 1 46.5,52 Z" />
+
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M41.5,61.5m-2.3,0a2.3,2.3 0 1,1 4.6,0a2.3,2.3 0 1,1 -4.6,0" />
+    <path
+        android:fillColor="#475569"
+        android:pathData="M46.5,60 L57,60 A1.5,1.5 0 0 1 57,63 L46.5,63 A1.5,1.5 0 0 1 46.5,60 Z" />
+
+    <!-- Subtle score highlight bar -->
+    <path
+        android:fillColor="#E0F2FE"
+        android:pathData="M39.5,68 L54,68 A2,2 0 0 1 54,72 L39.5,72 A2,2 0 0 1 39.5,68 Z" />
+    <path
+        android:fillColor="#0284C7"
+        android:pathData="M39.5,68 L49,68 A2,2 0 0 1 49,72 L39.5,72 A2,2 0 0 1 39.5,68 Z" />
+
+    <!-- White ring separator for Verified Badge -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M67,68m-11.5,0a11.5,11.5 0 1,1 23,0a11.5,11.5 0 1,1 -23,0" />
+
+    <!-- Emerald green verified badge circle -->
+    <path
+        android:fillColor="#16A34A"
+        android:pathData="M67,68m-9.8,0a9.8,9.8 0 1,1 19.6,0a9.8,9.8 0 1,1 -19.6,0" />
+
+    <!-- Crisp white checkmark -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M62.4,68.2 L65.6,71.4 L71.8,64.8"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.7" />
+</vector>
