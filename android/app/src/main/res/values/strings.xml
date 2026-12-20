@@ -4,4 +4,6 @@
     <string name="search_hint">Search year, date, shift, mains, statistics...</string>
     <string name="sync_url_primary">https://chiku7351.github.io/ssc-cgl-pyq-hindi/api/catalog.json</string>
     <string name="sync_url_fallback">https://raw.githubusercontent.com/chiku7351/ssc-cgl-pyq-hindi/main/api/catalog.json</string>
+    <string name="quiz_url_primary">https://chiku7351.github.io/ssc-cgl-pyq-hindi/api/quiz_bank.json</string>
+    <string name="quiz_url_fallback">https://raw.githubusercontent.com/chiku7351/ssc-cgl-pyq-hindi/main/api/quiz_bank.json</string>
 </resources>

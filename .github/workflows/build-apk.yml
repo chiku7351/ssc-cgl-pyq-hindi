@@ -43,10 +43,13 @@ jobs:
             -storepass ssccgl2026 -keypass ssccgl2026 \
             -dname "CN=Chiku7351, OU=SSC, O=PYQ, L=India, C=IN"
 
-      - name: Copy latest catalog into Android assets
+      - name: Copy latest catalog and quiz bank into Android assets
         run: |
           mkdir -p android/app/src/main/assets
           cp api/catalog.json android/app/src/main/assets/catalog.json
+          if [ -f api/quiz_bank.json ]; then
+            cp api/quiz_bank.json android/app/src/main/assets/quiz_bank.json
+          fi
 
       - name: Build Signed Release APK
         working-directory: android
@@ -59,23 +62,23 @@ jobs:
 
       - name: Rename APK
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk SSC-CGL-PYQ-Hindi-v1.0.0.apk
-          ls -lh SSC-CGL-PYQ-Hindi-v1.0.0.apk
+          cp android/app/build/outputs/apk/release/app-release.apk SSC-CGL-PYQ-Hindi-v2.0.0.apk
+          ls -lh SSC-CGL-PYQ-Hindi-v2.0.0.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SSC-CGL-PYQ-Hindi-APK
-          path: SSC-CGL-PYQ-Hindi-v1.0.0.apk
+          name: SSC-CGL-PYQ-Hindi-v2.0.0-APK
+          path: SSC-CGL-PYQ-Hindi-v2.0.0.apk
 
-      - name: Publish APK to GitHub Release (app-v1.0.0)
+      - name: Publish APK to GitHub Release (app-v2.0.0)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view app-v1.0.0 >/dev/null 2>&1; then
-            gh release upload app-v1.0.0 SSC-CGL-PYQ-Hindi-v1.0.0.apk --clobber
+          if gh release view app-v2.0.0 >/dev/null 2>&1; then
+            gh release upload app-v2.0.0 SSC-CGL-PYQ-Hindi-v2.0.0.apk --clobber
           else
-            gh release create app-v1.0.0 SSC-CGL-PYQ-Hindi-v1.0.0.apk \
-              --title "SSC CGL PYQ Hindi Android App v1.0.0" \
-              --notes "Connected to chiku7351 GitHub PYQ server (2019-2026 Tier 1 & Tier 2 Hindi PDFs)."
+            gh release create app-v2.0.0 SSC-CGL-PYQ-Hindi-v2.0.0.apk \
+              --title "SSC CGL PYQ Hindi Android App v2.0.0" \
+              --notes "v2.0.0: Modern 4-Tab Material 3 Dashboard, Hindi PYQ Quiz Bank, Exam Timer & OMR Practice Mode, Batch Downloader, Subject/Category Filters & Night PDF Mode."
           fi

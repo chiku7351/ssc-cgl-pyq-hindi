@@ -3,8 +3,9 @@
     <color name="primary">#0284C7</color>
     <color name="primary_dark">#0369A1</color>
     <color name="accent_amber">#D97706</color>
-    <color name="bg_screen">#F8FAFC</color>
+    <color name="bg_screen">#F1F5F9</color>
     <color name="card_bg">#FFFFFF</color>
+    <color name="surface_muted">#F8FAFC</color>
     <color name="card_stroke">#E2E8F0</color>
     <color name="text_primary">#0F172A</color>
     <color name="text_secondary">#475569</color>
@@ -14,4 +15,8 @@
     <color name="ok_green_bg">#DCFCE7</color>
     <color name="tier2_bg">#FEF3C7</color>
     <color name="tier2_text">#B45309</color>
+    <color name="red_wrong">#DC2626</color>
+    <color name="red_wrong_bg">#FEE2E2</color>
+    <color name="purple_review">#7C3AED</color>
+    <color name="purple_review_bg">#EDE9FE</color>
 </resources>

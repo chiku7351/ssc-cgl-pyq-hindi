@@ -8,7 +8,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.chiku.ssccglpyq.databinding.ItemPaperBinding
 
 class PaperAdapter(
-    private val onOpen: (PaperItem) -> Unit,
+    private val onOpen: (PaperItem, Boolean) -> Unit,
     private val onBookmark: (PaperItem, Int) -> Unit,
     private val onSolved: (PaperItem, Int) -> Unit,
     private val onDeleteLocal: (PaperItem, Int) -> Unit
@@ -49,6 +49,15 @@ class PaperAdapter(
                 b.tvBadgeTier.setTextColor(ContextCompat.getColor(ctx, R.color.chip_text))
             }
 
+            b.tvBadgeCategory.text = item.category
+            if (item.category == "Practice" || item.category == "Memory-Based") {
+                b.tvBadgeCategory.setBackgroundColor(ContextCompat.getColor(ctx, R.color.purple_review_bg))
+                b.tvBadgeCategory.setTextColor(ContextCompat.getColor(ctx, R.color.purple_review))
+            } else {
+                b.tvBadgeCategory.setBackgroundColor(ContextCompat.getColor(ctx, R.color.surface_muted))
+                b.tvBadgeCategory.setTextColor(ContextCompat.getColor(ctx, R.color.text_secondary))
+            }
+
             b.tvBadgeStatus.visibility = if (downloaded) View.VISIBLE else View.GONE
             b.btnDeleteLocal.visibility = if (downloaded) View.VISIBLE else View.GONE
 
@@ -58,12 +67,14 @@ class PaperAdapter(
             b.tvMeta.text = metaParts.joinToString(" • ")
 
             b.tvTitle.text = item.title
-            b.btnOpen.text = if (downloaded) "Open Offline" else "Download & Open"
-            b.btnBookmark.text = if (bookmarked) "★ Saved" else "☆ Save"
+            b.tvSubjectSub.text = "${item.subject} • ${item.source}"
+            b.btnOpen.text = if (downloaded) "Open Offline" else "Open PDF"
+            b.btnBookmark.text = if (bookmarked) "★" else "☆"
             b.btnSolved.text = if (solved) "✓ Done" else "○ Done"
 
-            b.root.setOnClickListener { onOpen(item) }
-            b.btnOpen.setOnClickListener { onOpen(item) }
+            b.root.setOnClickListener { onOpen(item, false) }
+            b.btnOpen.setOnClickListener { onOpen(item, false) }
+            b.btnOmrMock.setOnClickListener { onOpen(item, true) }
             b.btnBookmark.setOnClickListener { onBookmark(item, pos) }
             b.btnSolved.setOnClickListener { onSolved(item, pos) }
             b.btnDeleteLocal.setOnClickListener { onDeleteLocal(item, pos) }

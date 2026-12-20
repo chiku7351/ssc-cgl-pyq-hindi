@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="8dp"
+    android:paddingVertical="5dp">
+
+    <TextView
+        android:id="@+id/tvQNum"
+        android:layout_width="42dp"
+        android:layout_height="wrap_content"
+        android:text="Q1"
+        android:textColor="@color/text_primary"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/opt1"
+        android:layout_width="36dp"
+        android:layout_height="34dp"
+        android:layout_marginEnd="6dp"
+        android:background="@color/surface_muted"
+        android:gravity="center"
+        android:text="1"
+        android:textColor="@color/text_primary"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/opt2"
+        android:layout_width="36dp"
+        android:layout_height="34dp"
+        android:layout_marginEnd="6dp"
+        android:background="@color/surface_muted"
+        android:gravity="center"
+        android:text="2"
+        android:textColor="@color/text_primary"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/opt3"
+        android:layout_width="36dp"
+        android:layout_height="34dp"
+        android:layout_marginEnd="6dp"
+        android:background="@color/surface_muted"
+        android:gravity="center"
+        android:text="3"
+        android:textColor="@color/text_primary"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/opt4"
+        android:layout_width="36dp"
+        android:layout_height="34dp"
+        android:layout_marginEnd="8dp"
+        android:background="@color/surface_muted"
+        android:gravity="center"
+        android:text="4"
+        android:textColor="@color/text_primary"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/btnReview"
+        android:layout_width="wrap_content"
+        android:layout_height="32dp"
+        android:background="@color/surface_muted"
+        android:gravity="center"
+        android:paddingHorizontal="8dp"
+        android:text="★ Rev"
+        android:textColor="@color/text_secondary"
+        android:textSize="11sp"
+        android:textStyle="bold" />
+
+    <View
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:layout_weight="1" />
+
+    <TextView
+        android:id="@+id/btnCheck"
+        android:layout_width="wrap_content"
+        android:layout_height="32dp"
+        android:background="@color/chip_bg"
+        android:gravity="center"
+        android:paddingHorizontal="9dp"
+        android:text="Check?"
+        android:textColor="@color/chip_text"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+</LinearLayout>

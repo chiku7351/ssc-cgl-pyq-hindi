@@ -9,6 +9,8 @@ data class PaperItem(
     val id: String,
     val cycle: String,
     val tier: String,
+    val category: String,
+    val subject: String,
     val title: String,
     val type: String,
     val source: String,
@@ -29,6 +31,22 @@ data class PaperItem(
         return f.exists() && f.length() > 1024L
     }
 
+    fun expectedQuestionCount(): Int = when {
+        subject.contains("Maths Only", ignoreCase = true) -> 100
+        subject.contains("Statistics", ignoreCase = true) -> 100
+        subject.contains("Finance", ignoreCase = true) -> 100
+        tier.contains("2") -> 150
+        else -> 100
+    }
+
+    fun defaultMinutes(): Int = when {
+        subject.contains("Maths Only", ignoreCase = true) -> 120
+        subject.contains("Statistics", ignoreCase = true) -> 120
+        subject.contains("Finance", ignoreCase = true) -> 120
+        tier.contains("2") -> 135
+        else -> 60
+    }
+
     companion object {
         fun parseCatalogJson(rawJson: String): List<PaperItem> {
             val trimmed = rawJson.trim()
@@ -45,14 +63,19 @@ data class PaperItem(
                 val title = o.optString("title", o.optString("label", "Paper"))
                 val cycle = o.optString("cycle", "")
                 val tier = o.optString("tier", "Tier 1")
+                val type = o.optString("type", "Official Paper (Hindi)")
+                val category = o.optString("category", inferCategory(type))
+                val subject = o.optString("subject", inferSubject(title, tier))
                 val id = o.optString("id", "${cycle}_${tier}_$i".replace(Regex("[^A-Za-z0-9_-]"), "_"))
                 list.add(
                     PaperItem(
                         id = id,
                         cycle = cycle,
                         tier = tier,
+                        category = category,
+                        subject = subject,
                         title = title,
-                        type = o.optString("type", "Official Paper (Hindi)"),
+                        type = type,
                         source = o.optString("source", "Server"),
                         filename = o.optString("filename", "$id.pdf"),
                         sizeMb = o.optDouble("size_mb", 0.0),
@@ -64,36 +87,22 @@ data class PaperItem(
             }
             return list
         }
-    }
-}
 
-object UserPrefs {
-    private const val PREFS = "ssc_cgl_pyq_prefs"
+        private fun inferCategory(type: String): String = when {
+            type.contains("Exam-Day", ignoreCase = true) -> "Memory-Based"
+            type.contains("Similar", ignoreCase = true) || type.contains("Practice", ignoreCase = true) -> "Practice"
+            else -> "Official"
+        }
 
-    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-
-    fun isBookmarked(context: Context, id: String): Boolean =
-        prefs(context).getBoolean("bm_$id", false)
-
-    fun toggleBookmark(context: Context, id: String): Boolean {
-        val next = !isBookmarked(context, id)
-        prefs(context).edit().putBoolean("bm_$id", next).apply()
-        return next
-    }
-
-    fun isSolved(context: Context, id: String): Boolean =
-        prefs(context).getBoolean("done_$id", false)
-
-    fun toggleSolved(context: Context, id: String): Boolean {
-        val next = !isSolved(context, id)
-        prefs(context).edit().putBoolean("done_$id", next).apply()
-        return next
-    }
-
-    fun getLastPage(context: Context, id: String): Int =
-        prefs(context).getInt("page_$id", 0)
-
-    fun setLastPage(context: Context, id: String, page: Int) {
-        prefs(context).edit().putInt("page_$id", page).apply()
+        private fun inferSubject(title: String, tier: String): String {
+            val tl = title.lowercase()
+            return when {
+                "quantitative" in tl -> "Maths Only"
+                "statistics" in tl -> "Statistics"
+                "finance" in tl || "aao" in tl -> "Finance & AAO"
+                tier.contains("2") -> "Mains Paper-I (+Computer)"
+                else -> "All Subjects (Maths•Reas•GK•Eng)"
+            }
+        }
     }
 }

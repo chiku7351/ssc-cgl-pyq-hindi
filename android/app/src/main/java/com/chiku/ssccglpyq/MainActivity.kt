@@ -1,5 +1,6 @@
 package com.chiku.ssccglpyq
 
+import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
@@ -23,41 +24,104 @@ class MainActivity : AppCompatActivity() {
     private var allPapers: List<PaperItem> = emptyList()
     private var selectedYear = "All"
     private var selectedFilter = "All"
+    private var selectedSubject = "All"
+    private var sortMode = 0 // 0=Newest, 1=Oldest, 2=Smallest MB, 3=Most Pages
     private var searchQuery = ""
 
     private lateinit var adapter: PaperAdapter
+    private lateinit var quizController: QuizController
+    private lateinit var downloadsController: DownloadsController
+    private lateinit var dashboardController: DashboardController
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        UserPrefs.applyTheme(this)
         super.onCreate(savedInstanceState)
         b = ActivityMainBinding.inflate(layoutInflater)
         setContentView(b.root)
 
-        adapter = PaperAdapter(
-            onOpen = { item ->
-                val i = Intent(this, PdfViewerActivity::class.java).apply {
-                    putExtra(PdfViewerActivity.EXTRA_ID, item.id)
-                    putExtra(PdfViewerActivity.EXTRA_TITLE, "${item.cycle} • ${item.title}")
-                    putExtra(PdfViewerActivity.EXTRA_SERVER_URL, item.serverUrl)
-                    putExtra(PdfViewerActivity.EXTRA_FALLBACK_URL, item.fallbackUrl)
+        setupHeaderActions()
+        setupPapersTab()
+        setupBottomTabs()
+
+        quizController = QuizController(this, b, bgExecutor) {
+            dashboardController.render(allPapers)
+        }
+        downloadsController = DownloadsController(
+            context = this,
+            b = b,
+            onOpenPaper = { item -> launchViewer(item, openOmr = false) },
+            onStorageChanged = {
+                adapter.notifyDataSetChanged()
+                updateStats()
+                if (selectedFilter == "Offline") applyFilters()
+                dashboardController.render(allPapers)
+            }
+        )
+        dashboardController = DashboardController(this, b)
+
+        quizController.init()
+        downloadsController.init()
+        loadInitial()
+    }
+
+    private fun setupHeaderActions() {
+        updateThemeButtonText()
+        b.btnTheme.setOnClickListener {
+            UserPrefs.cycleThemeMode(this)
+            updateThemeButtonText()
+            recreate()
+        }
+        b.btnSort.setOnClickListener {
+            val labels = arrayOf("Newest (2026→2018)", "Oldest (2018→2026)", "Smallest File (MB)", "Most Pages")
+            AlertDialog.Builder(this)
+                .setTitle("Sort Papers By")
+                .setSingleChoiceItems(labels, sortMode) { dlg, which ->
+                    sortMode = which
+                    b.btnSort.text = when (which) {
+                        1 -> "⇅ Oldest"
+                        2 -> "⇅ Small"
+                        3 -> "⇅ Pages"
+                        else -> "⇅ Newest"
+                    }
+                    applyFilters()
+                    dlg.dismiss()
                 }
-                startActivity(i)
-            },
+                .show()
+        }
+    }
+
+    private fun updateThemeButtonText() {
+        b.btnTheme.text = when (UserPrefs.getThemeMode(this)) {
+            UserPrefs.THEME_LIGHT -> "☀ Light"
+            UserPrefs.THEME_DARK -> "🌙 Dark"
+            else -> "🌓 Auto"
+        }
+    }
+
+    private fun setupPapersTab() {
+        adapter = PaperAdapter(
+            onOpen = { item, openOmr -> launchViewer(item, openOmr) },
             onBookmark = { item, pos ->
                 UserPrefs.toggleBookmark(this, item.id)
                 adapter.notifyItemChanged(pos)
                 if (selectedFilter == "Bookmarked") applyFilters()
+                downloadsController.refresh()
+                dashboardController.render(allPapers)
             },
             onSolved = { item, pos ->
                 UserPrefs.toggleSolved(this, item.id)
                 adapter.notifyItemChanged(pos)
                 updateStats()
+                dashboardController.render(allPapers)
             },
             onDeleteLocal = { item, pos ->
                 if (item.localFile(this).delete()) {
                     Toast.makeText(this, "Offline copy deleted", Toast.LENGTH_SHORT).show()
                     adapter.notifyItemChanged(pos)
                     updateStats()
+                    downloadsController.refresh()
                     if (selectedFilter == "Offline") applyFilters()
+                    dashboardController.render(allPapers)
                 }
             }
         )
@@ -75,10 +139,12 @@ class MainActivity : AppCompatActivity() {
         })
 
         b.cgFilters.setOnCheckedStateChangeListener { _, checkedIds ->
-            val cid = checkedIds.firstOrNull()
-            selectedFilter = when (cid) {
+            selectedFilter = when (checkedIds.firstOrNull()) {
                 R.id.chipTier1 -> "Tier 1"
                 R.id.chipTier2 -> "Tier 2"
+                R.id.chipOfficial -> "Official"
+                R.id.chipMemory -> "Memory-Based"
+                R.id.chipPractice -> "Practice"
                 R.id.chipOffline -> "Offline"
                 R.id.chipBookmarks -> "Bookmarked"
                 else -> "All"
@@ -86,15 +152,59 @@ class MainActivity : AppCompatActivity() {
             applyFilters()
         }
 
-        b.swipeRefresh.setOnRefreshListener { syncFromServer(showToast = true) }
+        b.cgSubjects.setOnCheckedStateChangeListener { _, checkedIds ->
+            selectedSubject = when (checkedIds.firstOrNull()) {
+                R.id.subMaths -> "Maths Only"
+                R.id.subStats -> "Statistics"
+                R.id.subFinance -> "Finance & AAO"
+                R.id.subMainsComputer -> "Mains Paper-I (+Computer)"
+                else -> "All"
+            }
+            applyFilters()
+        }
 
-        loadInitial()
+        b.swipeRefresh.setOnRefreshListener {
+            syncFromServer(showToast = true)
+            quizController.syncFromServer(showToast = false)
+        }
+    }
+
+    private fun setupBottomTabs() {
+        b.bottomNav.setOnItemSelectedListener { item ->
+            b.panelPapers.visibility = if (item.itemId == R.id.nav_papers) View.VISIBLE else View.GONE
+            b.panelQuiz.visibility = if (item.itemId == R.id.nav_quiz) View.VISIBLE else View.GONE
+            b.panelDownloads.visibility = if (item.itemId == R.id.nav_downloads) View.VISIBLE else View.GONE
+            b.panelDashboard.visibility = if (item.itemId == R.id.nav_dashboard) View.VISIBLE else View.GONE
+
+            when (item.itemId) {
+                R.id.nav_quiz -> quizController.refreshSetupInfo()
+                R.id.nav_downloads -> downloadsController.refresh()
+                R.id.nav_dashboard -> dashboardController.render(allPapers)
+            }
+            true
+        }
+    }
+
+    private fun launchViewer(item: PaperItem, openOmr: Boolean) {
+        val i = Intent(this, PdfViewerActivity::class.java).apply {
+            putExtra(PdfViewerActivity.EXTRA_ID, item.id)
+            putExtra(PdfViewerActivity.EXTRA_TITLE, "${item.cycle} • ${item.title}")
+            putExtra(PdfViewerActivity.EXTRA_SERVER_URL, item.serverUrl)
+            putExtra(PdfViewerActivity.EXTRA_FALLBACK_URL, item.fallbackUrl)
+            putExtra(PdfViewerActivity.EXTRA_DEFAULT_MINUTES, item.defaultMinutes())
+            putExtra(PdfViewerActivity.EXTRA_DEFAULT_QS, item.expectedQuestionCount())
+            putExtra(PdfViewerActivity.EXTRA_TIER, item.tier)
+            putExtra(PdfViewerActivity.EXTRA_OPEN_OMR, openOmr)
+        }
+        startActivity(i)
     }
 
     override fun onResume() {
         super.onResume()
         adapter.notifyDataSetChanged()
         updateStats()
+        downloadsController.refresh()
+        dashboardController.render(allPapers)
     }
 
     private fun loadInitial() {
@@ -102,6 +212,8 @@ class MainActivity : AppCompatActivity() {
         buildYearChips()
         applyFilters()
         updateStats()
+        downloadsController.setPapers(allPapers)
+        dashboardController.render(allPapers)
         syncFromServer(showToast = false)
     }
 
@@ -115,6 +227,8 @@ class MainActivity : AppCompatActivity() {
                     buildYearChips()
                     applyFilters()
                     updateStats()
+                    downloadsController.setPapers(allPapers)
+                    dashboardController.render(allPapers)
                     if (showToast) {
                         Toast.makeText(this, "Server synced: ${remote.size} PDFs", Toast.LENGTH_SHORT).show()
                     }
@@ -149,16 +263,28 @@ class MainActivity : AppCompatActivity() {
             val matchFilter = when (selectedFilter) {
                 "Tier 1" -> p.tier.equals("Tier 1", ignoreCase = true)
                 "Tier 2" -> p.tier.equals("Tier 2", ignoreCase = true)
+                "Official" -> p.category.equals("Official", ignoreCase = true)
+                "Memory-Based" -> p.category.equals("Memory-Based", ignoreCase = true)
+                "Practice" -> p.category.equals("Practice", ignoreCase = true)
                 "Offline" -> p.isDownloaded(this)
                 "Bookmarked" -> UserPrefs.isBookmarked(this, p.id)
                 else -> true
             }
+            val matchSub = selectedSubject == "All" || p.subject == selectedSubject
             val matchSearch = searchQuery.isEmpty() ||
-                "${p.cycle} ${p.tier} ${p.title} ${p.type}".lowercase().contains(searchQuery)
-            matchYear && matchFilter && matchSearch
+                "${p.cycle} ${p.tier} ${p.category} ${p.subject} ${p.title} ${p.type} ${p.source}".lowercase().contains(searchQuery)
+            matchYear && matchFilter && matchSub && matchSearch
         }
-        adapter.submitList(filtered)
-        b.tvEmpty.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
+
+        val sorted = when (sortMode) {
+            1 -> filtered.reversed()
+            2 -> filtered.sortedBy { if (it.sizeMb > 0) it.sizeMb else 999.0 }
+            3 -> filtered.sortedByDescending { it.pages }
+            else -> filtered
+        }
+
+        adapter.submitList(sorted)
+        b.tvEmpty.visibility = if (sorted.isEmpty()) View.VISIBLE else View.GONE
     }
 
     private fun updateStats() {
@@ -169,6 +295,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        downloadsController.destroy()
         bgExecutor.shutdownNow()
     }
 }
